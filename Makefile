@@ -12,7 +12,7 @@ RELEASE_UNSIGNED_APK := app/build/outputs/apk/release/app-release-unsigned.apk
 RELEASE_APK := app/build/outputs/apk/release/app-release-sideload.apk
 DEBUG_KEYSTORE ?= $(HOME)/.android/debug.keystore
 
-.PHONY: help build release sideload test check connected-check verify clean clean-emulator-cache install launch start-emulator stop-emulator
+.PHONY: help build release sideload test check connected-check verify update clean clean-emulator-cache install launch start-emulator stop-emulator
 
 help:
 	@echo "Targets:"
@@ -23,6 +23,7 @@ help:
 	@echo "  make check          Run unit tests, lint, and debug build"
 	@echo "  make connected-check Run instrumented tests (boots and stops the emulator if no device is connected)"
 	@echo "  make verify         Run check and connected-check"
+	@echo "  make update         Update Gradle dependencies, the Gradle wrapper, and flake.lock"
 	@echo "  make clean          Clean Gradle outputs"
 	@echo "  make clean-emulator-cache Clear app data/cache on the first running emulator"
 	@echo "  make install        Install debug APK on the first running emulator"
@@ -117,6 +118,21 @@ connected-check:
 	fi
 
 verify: check connected-check
+
+update:
+	$(GRADLE) versionCatalogUpdate
+	gradle_version="$$(curl -fsSL https://services.gradle.org/versions/current | python3 -c 'import json, sys; print(json.load(sys.stdin)["version"])')"
+	gradle_sha="$$(curl -fsSL "https://services.gradle.org/distributions/gradle-$$gradle_version-bin.zip.sha256")"
+	# Run twice: the first run bumps the properties, the second regenerates gradlew and the wrapper jar with the new Gradle.
+	for _ in 1 2; do
+		$(GRADLE) wrapper --gradle-version "$$gradle_version" --gradle-distribution-sha256-sum "$$gradle_sha"
+	done
+	if command -v nix >/dev/null 2>&1; then
+		nix flake update
+	else
+		echo "nix not found; skipping flake.lock update." >&2
+	fi
+	echo "Review the changes with 'git diff', then run 'make verify'."
 
 clean:
 	$(GRADLE) clean

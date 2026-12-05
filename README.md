@@ -48,7 +48,7 @@ make stop-emulator    # shuts down the emulator and scrcpy
 
 The first `make start-emulator` creates the AVD in `$ANDROID_AVD_HOME` (the sandbox's per-project `~/.android/avd`, or the ignored `.avd/` directory when unset), which also holds the emulator log. Running it again while the emulator is up just reinstalls and relaunches the app. Pass `SCRCPY=0` to skip the viewer or `EMULATOR_FLAGS=...` to add emulator flags.
 
-Before dependency maintenance, run `make check`, update one dependency group at a time, then run `make verify` with a device/emulator. Hosted CI runs unit tests, debug and release lint, debug and unsigned release builds, and instrumented-test compilation on pushes to main, pull requests, and manual dispatch:
+Before dependency maintenance, run `make check`. `make update` bumps Gradle dependencies to their latest stable versions, updates the Gradle wrapper and `flake.lock`, then run `make verify` with a device/emulator. Hosted CI runs unit tests, debug and release lint, debug and unsigned release builds, and instrumented-test compilation on pushes to main, pull requests, and manual dispatch:
 
 ```sh
 ./gradlew --continue testDebugUnitTest lintDebug lintRelease assembleDebug assembleRelease assembleDebugAndroidTest

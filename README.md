@@ -4,9 +4,9 @@ Android task app with local Room storage, Compose UI, share-target import, and o
 
 ## Development
 
-Use JDK 17 and the checked-in Gradle wrapper. Building and testing require Android SDK Platform 37, Build Tools 37.0.0, and an API 37 Play Store system image. The cloister dev sandbox supplies the Android tools, emulator, scrcpy, and a per-project `~/.gradle`; if its SDK lacks the required packages, install them in a writable SDK and point `ANDROID_HOME` to it. The Nix shell (`nix develop`, or direnv via `.envrc`) only adds the pre-commit formatting hook.
+Use JDK 17 and the checked-in Gradle wrapper. Building and testing require Android SDK Platform 37.1, Build Tools 37.0.0, and an API 37 Play Store system image. The cloister dev sandbox supplies the Android tools, emulator, scrcpy, and a per-project `~/.gradle`; if its SDK lacks the required packages, install them in a writable SDK and point `ANDROID_HOME` to it. The Nix shell (`nix develop`, or direnv via `.envrc`) only adds the pre-commit formatting hook.
 
-The app compiles against and targets API 37, and the default test emulator runs API 37.
+The app compiles against API 37.1, targets API 37, and the default test emulator runs API 37.
 
 Outside the sandbox:
 

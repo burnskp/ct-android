@@ -1,5 +1,5 @@
 [versions]
-# Keep Android libraries compatible with compileSdk 37; verify upgrades with make check.
+# Keep Android libraries compatible with compileSdk 37.1; verify upgrades with make check.
 # OkHttp 5: response bodies are non-null and tests use the mockwebserver3 artifact.
 agp = "9.5.3"
 kotlin = "2.5.0"

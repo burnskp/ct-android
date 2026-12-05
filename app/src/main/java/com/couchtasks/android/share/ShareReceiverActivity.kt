@@ -16,6 +16,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.couchtasks.android.CouchTasksApplication
 import com.couchtasks.android.navigation.Routes
 import com.couchtasks.android.ui.CouchTasksTheme
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.couchtasks.android.ui.tasks.TaskEditorScreen
 import com.couchtasks.android.viewmodel.TasksViewModel
 
@@ -32,7 +33,8 @@ class ShareReceiverActivity : ComponentActivity() {
         val appContainer = (application as CouchTasksApplication).appContainer
         val repository = appContainer.tasksRepository
         setContent {
-            CouchTasksTheme {
+            val einkMode by appContainer.settingsRepository.einkMode.collectAsStateWithLifecycle(initialValue = false)
+            CouchTasksTheme(einkMode = einkMode) {
                 val tasksViewModel: TasksViewModel = viewModel(
                     key = "share-tasks",
                     factory = viewModelFactory {

@@ -261,6 +261,7 @@ private fun DueSection(
             Text(
                 DueDates.display(dueAt, status, LocalDueFormat.current, now, zone),
                 color = if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                fontWeight = overdueWeight(overdue),
                 modifier = Modifier
                     .testTag("TaskDueText")
                     .then(if (overdue) Modifier.semantics { stateDescription = "overdue" } else Modifier),

@@ -21,6 +21,8 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.font.FontWeight
+import com.couchtasks.android.ui.LocalEinkMode
 import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -77,6 +79,10 @@ fun dueText(task: TaskEntity): Pair<String, Boolean>? {
 fun overdueColor(overdue: Boolean): Color =
     if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
 
+/** E-ink can't show red, so overdue text is bold there instead. */
+@Composable
+fun overdueWeight(overdue: Boolean): FontWeight? = if (overdue && LocalEinkMode.current) FontWeight.Bold else null
+
 /** Due chip and reminder bell for list rows. Overdue is red, with "overdue" spoken for screen readers. */
 @Composable
 fun DueChips(task: TaskEntity, modifier: Modifier = Modifier) {
@@ -93,6 +99,7 @@ fun DueChips(task: TaskEntity, modifier: Modifier = Modifier) {
                 "due $text",
                 style = MaterialTheme.typography.labelMedium,
                 color = overdueColor(overdue),
+                fontWeight = overdueWeight(overdue),
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
             )
         }

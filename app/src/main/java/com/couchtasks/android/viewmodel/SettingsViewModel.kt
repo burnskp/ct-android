@@ -37,6 +37,7 @@ class SettingsViewModel(
     val settings = settingsRepository.state
     val reviewIntervalDays = settingsRepository.reviewIntervalDays
     val dueFormat = settingsRepository.dueFormat
+    val einkMode = settingsRepository.einkMode
     val exactAlarmPromptDismissed = settingsRepository.exactAlarmPromptDismissed
     val switchJournal = settingsRepository.database.connectionDao().observeJournal()
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -97,6 +98,10 @@ class SettingsViewModel(
 
     fun saveDueFormat(format: DueFormat) {
         viewModelScope.launch { settingsRepository.setDueFormat(format) }
+    }
+
+    fun saveEinkMode(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setEinkMode(enabled) }
     }
 
     fun saveReviewIntervalDays(text: String) {

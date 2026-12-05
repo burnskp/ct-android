@@ -1,5 +1,6 @@
 package com.couchtasks.android.ui.sync
 
+import com.couchtasks.android.ui.einkCardBorder
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -127,7 +128,7 @@ fun SyncIssueScreen(
         }
 
         Text("Server detail", style = MaterialTheme.typography.titleMedium)
-        Card(Modifier.fillMaxWidth()) {
+        Card(Modifier.fillMaxWidth(), border = einkCardBorder()) {
             Text(current.detail.ifBlank { "No response detail was provided." }, Modifier.padding(12.dp).testTag("SyncIssueDetail"))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

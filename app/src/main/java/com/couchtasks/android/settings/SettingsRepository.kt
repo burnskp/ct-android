@@ -202,6 +202,12 @@ class SettingsRepository(context: Context, val database: CouchTasksDatabase = Co
     }
 
     /** The one-time suggestion to allow exact alarms; once dismissed it stays hidden. */
+    val einkMode: Flow<Boolean> = dataStore.data.map { it[Keys.EinkMode] == "true" }
+
+    suspend fun setEinkMode(enabled: Boolean) {
+        dataStore.edit { it[Keys.EinkMode] = enabled.toString() }
+    }
+
     val exactAlarmPromptDismissed: Flow<Boolean> = dataStore.data.map { it[Keys.ExactAlarmPromptDismissed] == "true" }
 
     suspend fun dismissExactAlarmPrompt() {
@@ -254,6 +260,7 @@ class SettingsRepository(context: Context, val database: CouchTasksDatabase = Co
         val ReviewIntervalDays = stringPreferencesKey("review_interval_days")
         val DueDisplayFormat = stringPreferencesKey("due_format")
         val ExactAlarmPromptDismissed = stringPreferencesKey("exact_alarm_prompt_dismissed")
+        val EinkMode = stringPreferencesKey("eink_mode")
     }
 
     companion object {

@@ -17,6 +17,7 @@ import com.couchtasks.android.settings.CertificatePasswordStore
 import com.couchtasks.android.settings.SettingsRepository
 import com.couchtasks.android.sync.ConfiguredSyncRunner
 import com.couchtasks.android.ui.CouchTasksTheme
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -29,7 +30,8 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch { appContainer.reminderScheduler.reschedule() }
         if (savedInstanceState == null) openTaskRequest = intent.openTaskRequest()
         setContent {
-            CouchTasksTheme {
+            val einkMode by appContainer.settingsRepository.einkMode.collectAsStateWithLifecycle(initialValue = false)
+            CouchTasksTheme(einkMode = einkMode) {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     CouchTasksApp(
                         appContainer.tasksRepository,

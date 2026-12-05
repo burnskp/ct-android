@@ -1,5 +1,6 @@
 package com.couchtasks.android.ui.projects
 
+import com.couchtasks.android.ui.einkCardBorder
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -40,6 +41,7 @@ fun ProjectCard(
             },
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        border = einkCardBorder(),
         modifier = Modifier
             .fillMaxWidth()
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),

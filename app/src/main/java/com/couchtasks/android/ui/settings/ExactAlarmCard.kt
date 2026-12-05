@@ -1,5 +1,6 @@
 package com.couchtasks.android.ui.settings
 
+import com.couchtasks.android.ui.einkCardBorder
 import android.app.AlarmManager
 import android.content.Intent
 import android.provider.Settings
@@ -48,6 +49,7 @@ fun ExactAlarmCard(onDismiss: () -> Unit) {
     Card(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = einkCardBorder(),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("ExactAlarmCard"),

@@ -84,6 +84,13 @@ class TasksViewModel(
         launchTaskAction { repository.reopenTask(taskUuid) }
     }
 
+    fun deleteTask(taskUuid: String, onSuccess: () -> Unit = {}) {
+        launchTaskAction {
+            repository.deleteTask(taskUuid)
+            onSuccess()
+        }
+    }
+
     fun reorderPendingTasks(projectUuid: String, orderedTaskUuids: List<String>) {
         launchTaskAction { repository.reorderPendingTasks(projectUuid, orderedTaskUuids) }
     }

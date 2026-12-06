@@ -13,6 +13,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -80,6 +81,7 @@ fun TaskEditorScreen(
     var finishedLoading by remember(taskUuid) { mutableStateOf(isNew) }
     var attemptedSave by remember(taskUuid) { mutableStateOf(false) }
     var projectMenuExpanded by remember { mutableStateOf(false) }
+    var confirmDelete by remember(taskUuid) { mutableStateOf(false) }
 
     LaunchedEffect(taskUuid) {
         if (!isNew) {
@@ -138,6 +140,20 @@ fun TaskEditorScreen(
             )
         },
     ) { padding ->
+        if (confirmDelete) {
+            AlertDialog(
+                onDismissRequest = { confirmDelete = false },
+                title = { Text("Delete task?") },
+                text = { Text("This deletes the task and syncs that deletion.") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        confirmDelete = false
+                        tasksViewModel.deleteTask(taskUuid, onSuccess = onBack)
+                    }) { Text("Delete") }
+                },
+                dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+            )
+        }
         if (!finishedLoading) {
             EmptyScreen("Loading task…")
             return@Scaffold
@@ -220,6 +236,12 @@ fun TaskEditorScreen(
                     onClick = { status = TaskStatus.Done },
                     text = { Text("Done") },
                 )
+            }
+            if (!isNew) {
+                OutlinedButton(
+                    onClick = { confirmDelete = true },
+                    modifier = Modifier.fillMaxWidth().testTag("DeleteTaskButton"),
+                ) { Text("Delete task", color = MaterialTheme.colorScheme.error) }
             }
         }
     }

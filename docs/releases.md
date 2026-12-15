@@ -28,7 +28,7 @@ make release
 unset ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_PASSWORD
 ```
 
-The verified APK is `app/build/outputs/apk/release/app-release.apk`. Missing credentials fail; signing never falls back to the debug key. For local debug-key builds use `make sideload` instead.
+The verified APKs are `app/build/outputs/apk/standard/release/app-standard-release.apk` and `app/build/outputs/apk/kompakt/release/app-kompakt-release.apk`. Missing credentials fail; signing never falls back to the debug key. For local debug-key builds use `make sideload` instead.
 
 ## GitHub tag releases
 
@@ -58,9 +58,9 @@ Both CI and `make release` derive `versionName` from the tag without the `v` pre
 
 The workflow passes the derived values through the Gradle properties `releaseVersionName` and `releaseVersionCode`; both must be supplied together. Ordinary builds without these properties (including PR builds and `make sideload`) use `0.0.0-dev` / `1` and require no Git tags. Rebuilding a release tag produces the same version values.
 
-The tag workflow rejects malformed or out-of-range tags, runs version-script tests, unit tests and debug/release lint, builds an unsigned minified release, and signs it in a separate job. Only the publishing job has repository write permission. Signing credentials are never supplied to pull-request jobs. Temporary keystore material is removed even if signing fails.
+The tag workflow rejects malformed or out-of-range tags, runs version-script tests, unit tests and debug/release lint, builds unsigned minified releases of both builds, and signs them in a separate job. Only the publishing job has repository write permission. Signing credentials are never supplied to pull-request jobs. Temporary keystore material is removed even if signing fails.
 
-The GitHub Release contains `couch-tasks-vMAJOR.MINOR.PATCH.apk` and `SHA256SUMS`. Verify downloads with `sha256sum -c SHA256SUMS`. Existing releases/assets are not overwritten; a rerun after publication fails rather than replacing binaries. Inspect Actions logs for failures and correct configuration before retrying. No Play Store upload is configured.
+The GitHub Release contains `couch-tasks-vMAJOR.MINOR.PATCH-standard.apk`, `couch-tasks-vMAJOR.MINOR.PATCH-kompakt.apk` (Mudita Kompakt) and `SHA256SUMS`. Verify downloads with `sha256sum -c SHA256SUMS`. Existing releases/assets are not overwritten; a rerun after publication fails rather than replacing binaries. Inspect Actions logs for failures and correct configuration before retrying. No Play Store upload is configured.
 
 ## Existing debug installations
 
@@ -71,9 +71,9 @@ A release-key APK cannot normally update an installation signed with a different
 Run unit tests, debug and release lint, debug and release builds, and instrumentation compilation:
 
 ```sh
-./gradlew --continue testDebugUnitTest lintDebug lintRelease assembleDebug assembleRelease assembleDebugAndroidTest
+./gradlew --continue testStandardDebugUnitTest testKompaktDebugUnitTest lintStandardDebug lintKompaktDebug lintStandardRelease lintKompaktRelease assembleDebug assembleRelease assembleStandardDebugAndroidTest
 ```
 
-Run `./gradlew connectedDebugAndroidTest` on both API 36 and API 37 before release. This includes schema 3→4 migration, project child preservation, canonical merges, tombstones, share draft idempotency, and persistent switch recovery tests. Exercise the share confirmation screen with external intents, cancellation, edits and recreation, and test a real server switch with a lost response after server commit and process termination before activation. Confirm the old dataset remains active until successful activation and retry creates no duplicate identities. Instrumentation compilation is not a substitute for these device runs.
+Run `./gradlew connectedStandardDebugAndroidTest` on both API 36 and API 37 before release. This includes schema 3→4 migration, project child preservation, canonical merges, tombstones, share draft idempotency, and persistent switch recovery tests. Exercise the share confirmation screen with external intents, cancellation, edits and recreation, and test a real server switch with a lost response after server commit and process termination before activation. Confirm the old dataset remains active until successful activation and retry creates no duplicate identities. Instrumentation compilation is not a substitute for these device runs.
 
 Run Gitleaks against the exact publishable tracked snapshot, including uncommitted additions intended for the release, with redacted output. Inspect workflow permissions and Android backup exclusions: profiles and journals live in the excluded app database, profile passwords in the excluded encrypted preferences, and staged databases under `noBackupFilesDir`. No APK may be distributed until these gates pass. Keep dependency upgrades separate from release hardening unless a relevant vulnerability or compatibility requirement is established.

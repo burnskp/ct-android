@@ -18,23 +18,23 @@ Outside the sandbox:
 On Linux/macOS:
 
 ```sh
-./gradlew testDebugUnitTest lintDebug assembleDebug
+./gradlew testStandardDebugUnitTest testKompaktDebugUnitTest lintStandardDebug lintKompaktDebug assembleDebug
 ```
 
 On Windows PowerShell:
 
 ```powershell
-.\gradlew.bat testDebugUnitTest lintDebug assembleDebug
+.\gradlew.bat testStandardDebugUnitTest testKompaktDebugUnitTest lintStandardDebug lintKompaktDebug assembleDebug
 ```
 
-The debug APK is `app/build/outputs/apk/debug/app-debug.apk`. Optional Make targets require Bash and GNU Make:
+The app ships as two builds: **standard** (Android 16+) and **kompakt** (the Mudita Kompakt: Android 12, e-ink mode always on). Debug APKs are `app/build/outputs/apk/<build>/debug/app-<build>-debug.apk`. Optional Make targets require Bash and GNU Make:
 
 ```sh
 make check            # unit tests, lint, debug build
 make connected-check  # instrumented tests; boots and stops the emulator if no device is connected
 make verify           # both checks
-make sideload         # minified APK signed with the local debug key
-make release          # minified APK signed with explicit release credentials
+make sideload         # minified APKs (both builds) signed with the local debug key
+make release          # minified APKs (both builds) signed with explicit release credentials
 ```
 
 Install the emulator image with `sdkmanager "system-images;android-37.0;google_apis_playstore;x86_64"`.
@@ -51,7 +51,7 @@ The first `make start-emulator` creates the AVD in `$ANDROID_AVD_HOME` (the sand
 Before dependency maintenance, run `make check`. `make update` bumps Gradle dependencies to their latest stable versions, updates the Gradle wrapper and `flake.lock`, then run `make verify` with a device/emulator. Hosted CI runs unit tests, debug and release lint, debug and unsigned release builds, and instrumented-test compilation on pushes to main, pull requests, and manual dispatch:
 
 ```sh
-./gradlew --continue testDebugUnitTest lintDebug lintRelease assembleDebug assembleRelease assembleDebugAndroidTest
+./gradlew --continue testStandardDebugUnitTest testKompaktDebugUnitTest lintStandardDebug lintKompaktDebug lintStandardRelease lintKompaktRelease assembleDebug assembleRelease assembleStandardDebugAndroidTest
 ```
 
 CI retains test/lint reports and successful debug APKs for seven days. Instrumented tests still run locally with `make connected-check`; CI compiles them but does not run an emulator.
@@ -68,7 +68,9 @@ Certificate passwords are encrypted using Android Keystore. Settings, password p
 
 ## APK releases
 
-See [release signing and publication](docs/releases.md) for local signing and automated GitHub tag releases. `make sideload` produces `app/build/outputs/apk/release/app-release-sideload.apk` using the local Android debug key. This is for local development, not public distribution.
+Each release has two APKs: install `couch-tasks-vX.Y.Z-kompakt.apk` on a Mudita Kompakt and `couch-tasks-vX.Y.Z-standard.apk` on every other device.
+
+See [release signing and publication](docs/releases.md) for local signing and automated GitHub tag releases. `make sideload` produces `app/build/outputs/apk/<build>/release/app-<build>-release-sideload.apk` for both builds using the local Android debug key. This is for local development, not public distribution.
 
 ## License
 

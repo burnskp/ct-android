@@ -1,5 +1,10 @@
 package com.couchtasks.android.navigation
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.clickable
@@ -34,6 +39,7 @@ import com.couchtasks.android.data.TasksRepository
 import com.couchtasks.android.settings.CertificatePasswordStore
 import com.couchtasks.android.settings.SettingsRepository
 import com.couchtasks.android.sync.ConfiguredSyncRunner
+import com.couchtasks.android.ui.LocalEinkMode
 import com.couchtasks.android.ui.common.LocalNetworkAccessBanner
 import com.couchtasks.android.ui.projects.ProjectsScreen
 import com.couchtasks.android.ui.review.ReviewScreen
@@ -163,10 +169,14 @@ fun CouchTasksNavHost(
             },
             snackbarHost = { SnackbarHost(snackbarHostState) },
         ) { padding ->
+            // Screen fades ghost on e-ink; elsewhere keep NavHost's default 700 ms crossfade.
+            val eink = LocalEinkMode.current
             NavHost(
                 navController = navController,
                 startDestination = Routes.AllTasks,
                 modifier = Modifier.padding(padding),
+                enterTransition = { if (eink) EnterTransition.None else fadeIn(tween(700)) },
+                exitTransition = { if (eink) ExitTransition.None else fadeOut(tween(700)) },
             ) {
                 composable(Routes.AllTasks) {
                     AllTasksScreen(repository, tasksViewModel, projectsViewModel, navController)

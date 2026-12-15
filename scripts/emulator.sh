@@ -33,7 +33,7 @@ emulator_pid_file="$state_dir/emulator.pid"
 scrcpy_pid_file="$state_dir/scrcpy.pid"
 emulator_log="$state_dir/emulator.log"
 scrcpy_log="$state_dir/scrcpy.log"
-debug_apk="$repo_root/app/build/outputs/apk/debug/app-debug.apk"
+debug_apk="$repo_root/app/build/outputs/apk/standard/debug/app-standard-debug.apk"
 
 # Background processes outlive this script; setsid (util-linux) also detaches
 # them from the terminal's session when it is available.
@@ -134,7 +134,7 @@ boot() {
 
 start() {
 	boot
-	(cd "$repo_root" && ./gradlew :app:assembleDebug)
+	(cd "$repo_root" && ./gradlew :app:assembleStandardDebug)
 	adb -s "$serial" install -r "$debug_apk"
 	adb -s "$serial" shell am start -n "$APP_ID/$MAIN_ACTIVITY"
 	start_scrcpy

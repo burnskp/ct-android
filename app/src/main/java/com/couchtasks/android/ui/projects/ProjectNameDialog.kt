@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import com.couchtasks.android.ui.einkPopupBorder
 
 @Composable
 fun ProjectNameDialog(
@@ -21,6 +22,7 @@ fun ProjectNameDialog(
 ) {
     var name by remember(initialName) { mutableStateOf(initialName) }
     AlertDialog(
+        modifier = Modifier.einkPopupBorder(),
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {

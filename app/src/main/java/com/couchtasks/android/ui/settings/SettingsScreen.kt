@@ -31,8 +31,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.couchtasks.android.BuildConfig
 import com.couchtasks.android.ui.common.rememberLocalNetworkAccess
 import com.couchtasks.android.viewmodel.SettingsViewModel
+import com.couchtasks.android.ui.einkPopupBorder
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,6 +76,7 @@ fun SettingsScreen(settingsViewModel: SettingsViewModel) {
 
     tlsErrorDialogMessage?.let { message ->
         AlertDialog(
+            modifier = Modifier.einkPopupBorder(),
             onDismissRequest = { settingsViewModel.dismissTlsErrorDialog() },
             title = { Text("TLS/certificate error") },
             text = { Text(message) },
@@ -175,7 +178,7 @@ fun SettingsScreen(settingsViewModel: SettingsViewModel) {
             dueFormat?.let { format ->
                 item { DueFormatCard(selected = format, onSelect = settingsViewModel::saveDueFormat) }
             }
-            einkMode?.let { enabled ->
+            if (!BuildConfig.FORCE_EINK) einkMode?.let { enabled ->
                 item { EinkModeCard(enabled = enabled, onToggle = settingsViewModel::saveEinkMode) }
             }
             if (!exactAlarmsAllowed && !exactAlarmPromptDismissed) {
@@ -225,6 +228,7 @@ private fun ClientCertificatePasswordDialog(
     var password by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
     AlertDialog(
+        modifier = Modifier.einkPopupBorder(),
         onDismissRequest = onDismiss,
         title = { Text("Client .p12 password") },
         text = {

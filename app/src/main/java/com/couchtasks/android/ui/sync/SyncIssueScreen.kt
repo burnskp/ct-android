@@ -38,6 +38,7 @@ import com.couchtasks.android.sync.kindValue
 import com.couchtasks.android.ui.projects.ProjectNameDialog
 import com.couchtasks.android.viewmodel.SyncIssueViewModel
 import kotlinx.coroutines.launch
+import com.couchtasks.android.ui.einkPopupBorder
 
 @Composable
 fun SyncIssueScreen(
@@ -156,6 +157,7 @@ fun SyncIssueScreen(
     }
     if (confirmDelete && current.entityUuid != null) {
         AlertDialog(
+            modifier = Modifier.einkPopupBorder(),
             onDismissRequest = { confirmDelete = false },
             title = { Text("Delete task?") },
             text = { Text("This deletes the local task and syncs that deletion.") },

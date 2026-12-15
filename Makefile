@@ -7,18 +7,17 @@ ADB ?= adb
 
 APP_ID := com.couchtasks.android
 MAIN_ACTIVITY := com.couchtasks.android.MainActivity
-DEBUG_APK := app/build/outputs/apk/debug/app-debug.apk
-RELEASE_UNSIGNED_APK := app/build/outputs/apk/release/app-release-unsigned.apk
-RELEASE_APK := app/build/outputs/apk/release/app-release-sideload.apk
+FLAVORS := standard kompakt
+DEBUG_APK := app/build/outputs/apk/standard/debug/app-standard-debug.apk
 DEBUG_KEYSTORE ?= $(HOME)/.android/debug.keystore
 
 .PHONY: help build release sideload test check connected-check verify update clean clean-emulator-cache install launch start-emulator stop-emulator
 
 help:
 	@echo "Targets:"
-	@echo "  make build          Build the debug APK"
-	@echo "  make release        Build a signed public release APK"
-	@echo "  make sideload       Build a minified APK signed with the local debug key"
+	@echo "  make build          Build the standard debug APK"
+	@echo "  make release        Build signed public release APKs (standard and kompakt)"
+	@echo "  make sideload       Build minified APKs (standard and kompakt) signed with the local debug key"
 	@echo "  make test           Run debug unit tests"
 	@echo "  make check          Run unit tests, lint, and debug build"
 	@echo "  make connected-check Run instrumented tests (boots and stops the emulator if no device is connected)"
@@ -39,7 +38,7 @@ help:
 	@echo "  ADB=/path/to/adb    adb executable override"
 
 build:
-	$(GRADLE) :app:assembleDebug
+	$(GRADLE) :app:assembleStandardDebug
 
 release:
 	tag="$$(git tag --points-at HEAD --list 'v*')"
@@ -51,7 +50,10 @@ release:
 	mapfile -t version_args <<< "$$version_output"
 	bash scripts/sign-release.sh --check
 	$(GRADLE) "$${version_args[@]}" :app:assembleRelease
-	bash scripts/sign-release.sh "$(RELEASE_UNSIGNED_APK)" app/build/outputs/apk/release/app-release.apk
+	for flavor in $(FLAVORS); do
+		dir="app/build/outputs/apk/$$flavor/release"
+		bash scripts/sign-release.sh "$$dir/app-$$flavor-release-unsigned.apk" "$$dir/app-$$flavor-release.apk"
+	done
 
 sideload:
 	$(GRADLE) :app:assembleRelease
@@ -88,33 +90,37 @@ sideload:
 	# mktemp -d creates a 0700 directory, so no other account can pre-create the aligned APK path.
 	sideload_tmp="$$(mktemp -d)"
 	trap 'rm -rf "$$sideload_tmp"' EXIT
-	aligned_apk="$$sideload_tmp/aligned.apk"
-	"$$zipalign" -f -p 4 "$(RELEASE_UNSIGNED_APK)" "$$aligned_apk"
-	"$$apksigner" sign \
-		--ks "$(DEBUG_KEYSTORE)" \
-		--ks-key-alias androiddebugkey \
-		--ks-pass pass:android \
-		--key-pass pass:android \
-		--out "$(RELEASE_APK)" \
-		"$$aligned_apk"
-	"$$apksigner" verify "$(RELEASE_APK)"
-	echo "Release APK ready: $(RELEASE_APK)"
+	for flavor in $(FLAVORS); do
+		dir="app/build/outputs/apk/$$flavor/release"
+		aligned_apk="$$sideload_tmp/$$flavor-aligned.apk"
+		sideload_apk="$$dir/app-$$flavor-release-sideload.apk"
+		"$$zipalign" -f -p 4 "$$dir/app-$$flavor-release-unsigned.apk" "$$aligned_apk"
+		"$$apksigner" sign \
+			--ks "$(DEBUG_KEYSTORE)" \
+			--ks-key-alias androiddebugkey \
+			--ks-pass pass:android \
+			--key-pass pass:android \
+			--out "$$sideload_apk" \
+			"$$aligned_apk"
+		"$$apksigner" verify "$$sideload_apk"
+		echo "Release APK ready: $$sideload_apk"
+	done
 
 test:
-	$(GRADLE) testDebugUnitTest
+	$(GRADLE) testStandardDebugUnitTest testKompaktDebugUnitTest
 
 check:
 	python3 -m unittest discover -s scripts -p 'test_*.py'
-	$(GRADLE) testDebugUnitTest lintDebug assembleDebug
+	$(GRADLE) testStandardDebugUnitTest testKompaktDebugUnitTest lintStandardDebug lintKompaktDebug assembleDebug
 
 connected-check:
 	if $(ADB) devices 2>/dev/null | awk '$$2 == "device" { found = 1 } END { exit !found }'; then
-		$(GRADLE) connectedDebugAndroidTest
+		$(GRADLE) connectedStandardDebugAndroidTest
 	else
 		echo "No connected device; booting the emulator for this run..."
 		trap 'bash scripts/emulator.sh stop' EXIT
 		bash scripts/emulator.sh boot
-		ANDROID_SERIAL="emulator-$${EMULATOR_PORT:-5554}" $(GRADLE) connectedDebugAndroidTest
+		ANDROID_SERIAL="emulator-$${EMULATOR_PORT:-5554}" $(GRADLE) connectedStandardDebugAndroidTest
 	fi
 
 verify: check connected-check

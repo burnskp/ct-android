@@ -56,6 +56,8 @@ import com.couchtasks.android.ui.projects.ProjectNameDialog
 import com.couchtasks.android.viewmodel.ProjectsViewModel
 import com.couchtasks.android.viewmodel.TasksViewModel
 import kotlin.math.roundToInt
+import com.couchtasks.android.ui.einkPopupBorder
+import com.couchtasks.android.ui.einkCardBorder
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -116,6 +118,7 @@ fun ProjectTasksScreen(
                                 Text("☰")
                             }
                             DropdownMenu(
+                                border = einkCardBorder(),
                                 expanded = projectMenuExpanded,
                                 onDismissRequest = { projectMenuExpanded = false },
                             ) {
@@ -243,6 +246,7 @@ fun ProjectTasksScreen(
 
     if (confirmClearDone) {
         AlertDialog(
+            modifier = Modifier.einkPopupBorder(),
             onDismissRequest = { confirmClearDone = false },
             title = { Text("Clear Done") },
             text = { Text("Delete all done tasks in $projectName? This creates sync tombstones.") },
@@ -273,6 +277,7 @@ fun ProjectTasksScreen(
 
     if (confirmDeleteProject && projectsViewModel != null) {
         AlertDialog(
+            modifier = Modifier.einkPopupBorder(),
             onDismissRequest = { confirmDeleteProject = false },
             title = { Text("Delete Project") },
             text = { Text("Delete $projectName and its tasks? This creates a sync tombstone.") },

@@ -57,6 +57,8 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import com.couchtasks.android.ui.einkPopupBorder
+import com.couchtasks.android.ui.einkCardBorder
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -142,6 +144,7 @@ fun TaskEditorScreen(
     ) { padding ->
         if (confirmDelete) {
             AlertDialog(
+                modifier = Modifier.einkPopupBorder(),
                 onDismissRequest = { confirmDelete = false },
                 title = { Text("Delete task?") },
                 text = { Text("This deletes the task and syncs that deletion.") },
@@ -200,6 +203,7 @@ fun TaskEditorScreen(
                     Text("Project: $selectedProjectName")
                 }
                 DropdownMenu(
+                    border = einkCardBorder(),
                     expanded = projectMenuExpanded,
                     onDismissRequest = { projectMenuExpanded = false },
                 ) {

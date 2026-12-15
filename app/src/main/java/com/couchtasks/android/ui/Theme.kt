@@ -1,6 +1,8 @@
 package com.couchtasks.android.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalRippleConfiguration
@@ -9,7 +11,9 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
 val LinenBackground = Color(0xFFFAF7F0)
@@ -80,6 +84,11 @@ val LocalEinkMode = staticCompositionLocalOf { false }
 /** With an all-white e-ink palette, cards need an outline to separate them from the background. */
 @Composable
 fun einkCardBorder(): BorderStroke? = if (LocalEinkMode.current) BorderStroke(1.dp, Color.Black) else null
+
+/** Dialogs are white on the white e-ink background, so frame them; [shape] must match the dialog's own. */
+@Composable
+fun Modifier.einkPopupBorder(shape: Shape = AlertDialogDefaults.shape): Modifier =
+    einkCardBorder()?.let { border(it, shape) } ?: this
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

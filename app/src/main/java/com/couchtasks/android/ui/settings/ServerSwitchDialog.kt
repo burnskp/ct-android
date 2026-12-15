@@ -18,6 +18,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.couchtasks.android.ui.common.rememberLocalNetworkAccess
 import com.couchtasks.android.viewmodel.SettingsViewModel
+import com.couchtasks.android.ui.einkPopupBorder
 
 @Composable
 fun ServerSwitchDialog(viewModel: SettingsViewModel, initialUrl: String, onDismiss: () -> Unit) {
@@ -51,6 +52,7 @@ fun ServerSwitchDialog(viewModel: SettingsViewModel, initialUrl: String, onDismi
         }.onFailure { pickerError = "Could not retain CA permission" }
     }
     AlertDialog(
+        modifier = Modifier.einkPopupBorder(),
         onDismissRequest = onDismiss,
         title = { Text("Switch server") },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
@@ -89,6 +91,7 @@ fun ServerSwitchDialog(viewModel: SettingsViewModel, initialUrl: String, onDismi
         },
     )
     if (abandon) AlertDialog(
+        modifier = Modifier.einkPopupBorder(),
         onDismissRequest = { abandon = false }, title = { Text("Abandon server switch?") },
         text = { Text("Your old local dataset will remain active. An uncertain upload may already have changed the destination; abandonment does not undo those changes.") },
         confirmButton = { TextButton(onClick = { abandon = false; viewModel.abandonSwitch() }) { Text("Abandon") } },

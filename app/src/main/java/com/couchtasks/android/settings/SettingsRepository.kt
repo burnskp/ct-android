@@ -1,5 +1,6 @@
 package com.couchtasks.android.settings
 
+import com.couchtasks.android.BuildConfig
 import com.couchtasks.android.data.*
 import androidx.room.withTransaction
 import kotlinx.coroutines.sync.withLock
@@ -19,6 +20,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import java.io.FileNotFoundException
 
@@ -202,7 +204,8 @@ class SettingsRepository(context: Context, val database: CouchTasksDatabase = Co
     }
 
     /** The one-time suggestion to allow exact alarms; once dismissed it stays hidden. */
-    val einkMode: Flow<Boolean> = dataStore.data.map { it[Keys.EinkMode] == "true" }
+    val einkMode: Flow<Boolean> =
+        if (BuildConfig.FORCE_EINK) flowOf(true) else dataStore.data.map { it[Keys.EinkMode] == "true" }
 
     suspend fun setEinkMode(enabled: Boolean) {
         dataStore.edit { it[Keys.EinkMode] = enabled.toString() }

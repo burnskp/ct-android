@@ -28,6 +28,7 @@ import com.couchtasks.android.data.ProjectWithCounts
 import com.couchtasks.android.data.TasksRepository
 import com.couchtasks.android.navigation.Routes
 import com.couchtasks.android.viewmodel.ProjectsViewModel
+import com.couchtasks.android.ui.einkPopupBorder
 
 private fun ProjectWithCounts.isInbox() = name.equals(TasksRepository.INBOX_NAME, ignoreCase = true)
 
@@ -119,6 +120,7 @@ fun ProjectsScreen(
         val taskCount = projects.filter { it.uuid in selected }.sumOf { it.pendingCount + it.doneCount }
         val projectLabel = if (selected.size == 1) "1 project" else "${selected.size} projects"
         AlertDialog(
+            modifier = Modifier.einkPopupBorder(),
             onDismissRequest = { showDeleteSelected = false },
             title = { Text("Delete Projects") },
             text = {

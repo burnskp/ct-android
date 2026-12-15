@@ -2,7 +2,6 @@ package com.couchtasks.android.ui.tasks
 
 import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -37,7 +36,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -45,12 +43,14 @@ import androidx.compose.ui.unit.dp
 import com.couchtasks.android.data.DueDates
 import com.couchtasks.android.data.DueFormat
 import com.couchtasks.android.data.TaskEntity
+import com.couchtasks.android.reminders.hasNotificationPermission
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
+import com.couchtasks.android.ui.einkPopupBorder
 
 /** The user's due display format, provided once at the top of the app. */
 val LocalDueFormat = staticCompositionLocalOf { DueFormat.Absolute }
@@ -124,6 +124,7 @@ fun DueDatePickerDialog(initial: LocalDate?, onConfirm: (LocalDate) -> Unit, onD
         initialSelectedDateMillis = (initial ?: LocalDate.now()).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
     )
     DatePickerDialog(
+        modifier = Modifier.einkPopupBorder(),
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(
@@ -145,6 +146,7 @@ fun DueDatePickerDialog(initial: LocalDate?, onConfirm: (LocalDate) -> Unit, onD
 fun DueTimePickerDialog(initial: LocalTime, onConfirm: (LocalTime) -> Unit, onDismiss: () -> Unit) {
     val state = rememberTimePickerState(initialHour = initial.hour, initialMinute = initial.minute, is24Hour = true)
     AlertDialog(
+        modifier = Modifier.einkPopupBorder(),
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = { onConfirm(LocalTime.of(state.hour, state.minute)) }) { Text("OK") }
@@ -155,7 +157,7 @@ fun DueTimePickerDialog(initial: LocalTime, onConfirm: (LocalTime) -> Unit, onDi
 }
 
 private fun notificationsAllowed(context: Context): Boolean =
-    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED &&
+    context.hasNotificationPermission() &&
         NotificationManagerCompat.from(context).areNotificationsEnabled()
 
 /** Whether a reminder can alert on this device, re-checked whenever the screen resumes (e.g. back from Settings). */
@@ -177,7 +179,7 @@ fun rememberRemindChange(onRemindChange: (Boolean) -> Unit): (Boolean) -> Unit {
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     return { remind ->
         onRemindChange(remind)
-        if (remind && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+        if (remind && !context.hasNotificationPermission()) {
             launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }

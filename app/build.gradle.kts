@@ -28,12 +28,26 @@ android {
 
     defaultConfig {
         applicationId = "com.couchtasks.android"
-        minSdk = 36
         targetSdk = 37
         versionCode = androidVersionCode
         versionName = releaseVersionName ?: "0.0.0-dev"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    flavorDimensions += "device"
+    productFlavors {
+        create("standard") {
+            dimension = "device"
+            minSdk = 36
+            buildConfigField("boolean", "FORCE_EINK", "false")
+        }
+        create("kompakt") {
+            dimension = "device"
+            // Mudita Kompakt runs MuditaOS K, which is AOSP 12.
+            minSdk = 31
+            buildConfigField("boolean", "FORCE_EINK", "true")
+        }
     }
 
     buildTypes {
@@ -58,6 +72,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     sourceSets {

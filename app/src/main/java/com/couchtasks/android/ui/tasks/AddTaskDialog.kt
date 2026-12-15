@@ -38,6 +38,8 @@ import com.couchtasks.android.viewmodel.ProjectsViewModel
 import com.couchtasks.android.viewmodel.TasksViewModel
 import java.time.Instant
 import java.time.ZoneId
+import com.couchtasks.android.ui.einkPopupBorder
+import com.couchtasks.android.ui.einkCardBorder
 
 @Composable
 fun AddTaskDialog(
@@ -86,6 +88,7 @@ fun AddTaskDialog(
     val selectedProjectName = projects.firstOrNull { it.uuid == selectedProjectUuid }?.name ?: "Select project"
 
     AlertDialog(
+        modifier = Modifier.einkPopupBorder(),
         onDismissRequest = onDismiss,
         title = { Text("New Task") },
         text = {
@@ -155,6 +158,7 @@ fun AddTaskDialog(
                         Text("Project: $selectedProjectName")
                     }
                     DropdownMenu(
+                        border = einkCardBorder(),
                         expanded = projectMenuExpanded,
                         onDismissRequest = { projectMenuExpanded = false },
                     ) {

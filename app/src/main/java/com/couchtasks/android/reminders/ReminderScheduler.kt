@@ -1,11 +1,13 @@
 package com.couchtasks.android.reminders
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -87,8 +89,7 @@ class ReminderScheduler(
     }
 
     private fun canPostNotifications(): Boolean =
-        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED &&
-            notifications.areNotificationsEnabled()
+        context.hasNotificationPermission() && notifications.areNotificationsEnabled()
 
     private fun openTaskIntent(reminder: ReminderCandidate): PendingIntent = PendingIntent.getActivity(
         context,
@@ -129,3 +130,9 @@ class ReminderScheduler(
         const val FALLBACK_WINDOW_MILLIS = 10 * 60 * 1000L
     }
 }
+
+// Before Android 13 (the Kompakt build) there is no runtime permission and checkSelfPermission reports it denied.
+@SuppressLint("ObsoleteSdkInt") // obsolete only in the standard build (minSdk 36)
+fun Context.hasNotificationPermission(): Boolean =
+    Build.VERSION.SDK_INT < 33 ||
+        ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED

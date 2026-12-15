@@ -207,7 +207,8 @@ fun ServerUrlValidationResult.serverUrlErrorMessage(): String = when (this) {
 private fun Throwable.clientCertificateValidationMessage(): String =
     when {
         isMissingSelectedFile() -> userVisibleMessage()
-        isLikelyClientCertificatePasswordError() -> "Could not decrypt the selected .p12 with that password"
+        // IOException also covers unsupported p12 encryption (e.g. OpenSSL 3 AES on older Android), so show the real cause.
+        isLikelyClientCertificatePasswordError() -> "Could not decrypt the selected .p12 with that password: ${userVisibleMessage()}"
         else -> userVisibleMessage()
     }
 
